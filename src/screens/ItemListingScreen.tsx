@@ -23,6 +23,7 @@ import { theme } from "../theme/theme";
 export default function ItemListingScreen({
   navigation,
 }: any) {
+
   const [items, setItems] = useState<Item[]>([]);
 
   function loadItems() {
@@ -30,8 +31,17 @@ export default function ItemListingScreen({
   }
 
   useEffect(() => {
-    loadItems();
-  }, []);
+
+    const unsubscribe =
+      navigation.addListener(
+        "focus",
+        loadItems
+      );
+
+    return unsubscribe;
+
+  }, [navigation]);
+
 
   return (
     <ScreenContainer>
@@ -42,52 +52,75 @@ export default function ItemListingScreen({
         </AppText>
       </View>
 
-      {items.map((item) => (
-        <View
-          key={item.id}
-          style={styles.row}
-        >
-          <AppText>
-            {item.name} - {item.measurement}
-          </AppText>
 
-          <View style={styles.actions}>
+      {items.length === 0 ? (
 
-            <Pressable
-              onPress={() => {
-                const month =
-                  new Date()
-                    .toISOString()
-                    .slice(0, 7);
+        <AppText style={styles.empty}>
+          کوئی آئٹم موجود نہیں
+        </AppText>
 
-                hideItem(
-                  item.id,
-                  month
-                );
+      ) : (
 
-                loadItems();
-              }}
-            >
-              <AppText style={styles.icon}>
-                👁
-              </AppText>
-            </Pressable>
+        items.map((item) => (
 
-            <Pressable
-              onPress={() => {
-                deleteItem(item.id);
-                loadItems();
-              }}
-            >
-              <AppText style={styles.icon}>
-                🗑
-              </AppText>
-            </Pressable>
+          <View
+            key={item.id}
+            style={styles.row}
+          >
+
+            <AppText>
+              {item.name} - {item.measurement}
+            </AppText>
+
+
+            <View style={styles.actions}>
+
+              <Pressable
+                onPress={() => {
+
+                  const month =
+                    new Date()
+                      .toISOString()
+                      .slice(0, 7);
+
+                  hideItem(
+                    item.id,
+                    month
+                  );
+
+                  loadItems();
+
+                }}
+              >
+                <AppText style={styles.icon}>
+                  👁
+                </AppText>
+              </Pressable>
+
+
+              <Pressable
+                onPress={() => {
+
+                  deleteItem(item.id);
+
+                  loadItems();
+
+                }}
+              >
+                <AppText style={styles.icon}>
+                  🗑
+                </AppText>
+              </Pressable>
+
+
+            </View>
 
           </View>
 
-        </View>
-      ))}
+        ))
+
+      )}
+
 
       <Pressable
         style={styles.button}
@@ -95,14 +128,18 @@ export default function ItemListingScreen({
           navigation.navigate("Dashboard")
         }
       >
+
         <AppText style={styles.buttonText}>
           ڈیش بورڈ
         </AppText>
+
       </Pressable>
+
 
     </ScreenContainer>
   );
 }
+
 
 const styles = StyleSheet.create({
 
@@ -111,9 +148,17 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
 
+
   title: {
     fontSize: 34,
   },
+
+
+  empty: {
+    textAlign: "center",
+    marginTop: 50,
+  },
+
 
   row: {
     flexDirection: "row-reverse",
@@ -126,22 +171,26 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
 
+
   actions: {
     flexDirection: "row-reverse",
     gap: 15,
   },
 
+
   icon: {
     fontSize: 28,
   },
 
+
   button: {
-    marginTop: 20,
     backgroundColor: theme.colors.primary,
     padding: 15,
     borderRadius: 12,
     alignItems: "center",
+    marginTop: 20,
   },
+
 
   buttonText: {
     color: "#ffffff",
