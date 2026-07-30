@@ -1,88 +1,73 @@
-import db from "./database";
-import type { Item, CreateItemInput } from "../types/item";
+import database from "./database";
+import type { Item } from "../types/item";
 
-export function addItem(input: CreateItemInput): void {
-  db.runSync(
-    `
-    INSERT INTO items (
+function currentMonth(): string {
+  return new Date().toISOString().slice(0, 7);
+}
+
+export function addItem(data: {
+  name: string;
+  measurement: string;
+}) {
+  database.runSync(
+    `INSERT INTO items (
       name,
       measurement,
-      hidden,
-      hiddenMonth,
-      createdAt
-    )
-    VALUES (?, ?, 0, NULL, ?)
-    `,
+      hidden_month
+    ) VALUES (?, ?, NULL)`,
     [
-      input.name.trim(),
-      input.measurement.trim(),
-      new Date().toISOString(),
+      data.name.trim(),
+      data.measurement.trim(),
     ]
   );
 }
 
-export function getAllItems(): Item[] {
-  return db.getAllSync<Item>(
-    `
-    SELECT *
-    FROM items
-    ORDER BY name COLLATE NOCASE ASC
-    `
-  );
-}
-
 export function getVisibleItems(): Item[] {
-  return db.getAllSync<Item>(
-    `
-    SELECT *
+  return database.getAllSync(
+    `SELECT
+      id,
+      name,
+      measurement
     FROM items
-    WHERE hidden = 0
-    ORDER BY name COLLATE NOCASE ASC
-    `
-  );
+    WHERE hidden_month IS NULL
+    ORDER BY name COLLATE NOCASE ASC`
+  ) as Item[];
 }
 
 export function hideItem(
   id: number,
-  month: string
-): void {
-  db.runSync(
-    `
-    UPDATE items
-    SET
-      hidden = 1,
-      hiddenMonth = ?
-    WHERE id = ?
-    `,
+  month: string = currentMonth()
+) {
+  if (id <= 0) {
+    return;
+  }
+
+  database.runSync(
+    `UPDATE items
+     SET hidden_month = ?
+     WHERE id = ?`,
     [month, id]
   );
 }
 
-export function deleteItem(
-  id: number
-): void {
-  db.runSync(
-    `
-    DELETE FROM items
-    WHERE id = ?
-    `,
+export function deleteItem(id: number) {
+  if (id <= 0) {
+    return;
+  }
+
+  database.runSync(
+    `DELETE FROM items
+     WHERE id = ?`,
     [id]
   );
 }
 
-export function resetHiddenItemsForNewMonth(): void {
-  const currentMonth = new Date().toISOString().slice(0, 7);
-
-  db.runSync(
-    `
-    UPDATE items
-    SET
-      hidden = 0,
-      hiddenMonth = NULL
-    WHERE
-      hidden = 1
-      AND hiddenMonth IS NOT ?
-    `,
-    [currentMonth]
+export function resetHiddenItemsForNewMonth() {
+  database.runSync(
+    `UPDATE items
+     SET hidden_month = NULL
+     WHERE hidden_month IS NOT NULL
+       AND hidden_month <> ?`,
+    [currentMonth()]
   );
 }

@@ -8,7 +8,11 @@ import {
   Pressable,
   StyleSheet,
   Alert,
+  ToastAndroid,
+  Platform,
 } from "react-native";
+
+import Icon from "react-native-vector-icons/MaterialIcons";
 
 import ScreenContainer from "../components/ScreenContainer";
 import AppText from "../components/AppText";
@@ -34,39 +38,54 @@ export default function ItemListingScreen({
   }
 
   useEffect(() => {
+    loadItems();
 
-    const unsubscribe =
-      navigation.addListener(
-        "focus",
-        loadItems
-      );
+    const unsubscribe = navigation.addListener(
+      "focus",
+      loadItems
+    );
 
     return unsubscribe;
-
   }, [navigation]);
 
-
   function removeItem(id: number) {
-
     Alert.alert(
       "تصدیق",
       "کیا آپ یہ آئٹم حذف کرنا چاہتے ہیں؟",
       [
         {
           text: "نہیں",
+          style: "cancel",
         },
         {
           text: "ہاں",
+          style: "destructive",
           onPress: () => {
-            deleteItem(id);
-            loadItems();
+            try {
+
+              deleteItem(id);
+              loadItems();
+
+              if (Platform.OS === "android") {
+                ToastAndroid.show(
+                  "آئٹم کامیابی سے حذف کر دیا گیا",
+                  ToastAndroid.SHORT
+                );
+              }
+
+            } catch {
+
+              Alert.alert(
+                "غلطی",
+                "آئٹم حذف نہیں ہو سکا"
+              );
+
+            }
           },
         },
       ]
     );
-
   }
-
 
   return (
     <ScreenContainer>
@@ -74,7 +93,6 @@ export default function ItemListingScreen({
       <AppText style={styles.title}>
         آئٹمز کی فہرست
       </AppText>
-
 
       {items.length === 0 ? (
 
@@ -99,46 +117,54 @@ export default function ItemListingScreen({
               پیمائش: {item.measurement}
             </AppText>
 
-
             <View style={styles.actions}>
 
               <Pressable
-                style={styles.hide}
+                style={styles.iconButton}
                 onPress={() => {
 
-                  const month =
-                    new Date()
-                      .toISOString()
-                      .slice(0, 7);
+                  try {
 
-                  hideItem(
-                    item.id,
-                    month
-                  );
+                    hideItem(item.id);
 
-                  loadItems();
+                    loadItems();
+
+                    if (Platform.OS === "android") {
+                      ToastAndroid.show(
+                        "آئٹم کامیابی سے چھپا دیا گیا",
+                        ToastAndroid.SHORT
+                      );
+                    }
+
+                  } catch {
+
+                    Alert.alert(
+                      "غلطی",
+                      "آئٹم نہیں چھپایا جا سکا"
+                    );
+
+                  }
 
                 }}
               >
-
-                <AppText style={styles.actionText}>
-                  چھپائیں
-                </AppText>
-
+                <Icon
+                  name="visibility-off"
+                  size={26}
+                  color={theme.colors.secondary}
+                />
               </Pressable>
 
-
               <Pressable
-                style={styles.delete}
+                style={styles.iconButton}
                 onPress={() =>
                   removeItem(item.id)
                 }
               >
-
-                <AppText style={styles.actionText}>
-                  حذف کریں
-                </AppText>
-
+                <Icon
+                  name="delete"
+                  size={26}
+                  color={theme.colors.danger}
+                />
               </Pressable>
 
             </View>
@@ -148,7 +174,6 @@ export default function ItemListingScreen({
         ))
 
       )}
-
 
       <AppButton
         title="ڈیش بورڈ"
@@ -161,7 +186,6 @@ export default function ItemListingScreen({
   );
 }
 
-
 const styles = StyleSheet.create({
 
   title: {
@@ -170,7 +194,6 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
 
-
   card: {
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.large,
@@ -178,42 +201,20 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
 
-
   name: {
     fontSize: 28,
   },
 
-
   actions: {
     flexDirection: "row-reverse",
-    gap: 10,
+    justifyContent: "flex-start",
     marginTop: 15,
+    gap: 12,
   },
 
-
-  hide: {
-    flex: 1,
-    backgroundColor: theme.colors.secondary,
-    padding: 10,
-    borderRadius: theme.radius.small,
-    alignItems: "center",
+  iconButton: {
+    padding: 8,
   },
-
-
-  delete: {
-    flex: 1,
-    backgroundColor: theme.colors.danger,
-    padding: 10,
-    borderRadius: theme.radius.small,
-    alignItems: "center",
-  },
-
-
-  actionText: {
-    color: "#FFFFFF",
-    fontSize: 22,
-  },
-
 
   empty: {
     textAlign: "center",

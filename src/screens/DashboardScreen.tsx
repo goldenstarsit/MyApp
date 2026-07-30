@@ -1,12 +1,5 @@
-import {
-  useEffect,
-  useState,
-} from "react";
-
-import {
-  View,
-  StyleSheet,
-} from "react-native";
+import { useEffect, useState } from "react";
+import { View, StyleSheet } from "react-native";
 
 import ScreenContainer from "../components/ScreenContainer";
 import AppText from "../components/AppText";
@@ -14,7 +7,6 @@ import AppButton from "../components/AppButton";
 
 import { getVisibleItems } from "../database/items";
 import type { Item } from "../types/item";
-
 import { theme } from "../theme/theme";
 
 export default function DashboardScreen({
@@ -28,17 +20,18 @@ export default function DashboardScreen({
   }
 
   useEffect(() => {
+    loadItems();
 
-    const unsubscribe =
-      navigation.addListener(
-        "focus",
-        loadItems
-      );
+    const unsubscribe = navigation.addListener(
+      "focus",
+      loadItems
+    );
 
     return unsubscribe;
-
   }, [navigation]);
 
+  const previewItems = items.slice(0, 5);
+  const remaining = items.length - previewItems.length;
 
   return (
     <ScreenContainer>
@@ -53,7 +46,6 @@ export default function DashboardScreen({
         </AppText>
       </View>
 
-
       <View style={styles.card}>
 
         {items.length === 0 ? (
@@ -64,48 +56,42 @@ export default function DashboardScreen({
 
         ) : (
 
-          items.slice(0, 5).map((item) => (
+          <>
+            {previewItems.map((item) => (
+              <View
+                key={item.id}
+                style={styles.item}
+              >
+                <AppText>
+                  {item.name} - {item.measurement}
+                </AppText>
+              </View>
+            ))}
 
-            <View
-              key={item.id}
-              style={styles.item}
-            >
-
-              <AppText>
-                {item.name}
-                {" - "}
-                {item.measurement}
+            {remaining > 0 && (
+              <AppText style={styles.more}>
+                مزید {remaining} آئٹمز موجود ہیں
               </AppText>
-
-            </View>
-
-          ))
+            )}
+          </>
 
         )}
 
       </View>
 
-
       <AppButton
         title="نیا آئٹم شامل کریں"
-        onPress={() =>
-          navigation.navigate("AddItem")
-        }
+        onPress={() => navigation.navigate("AddItem")}
       />
-
 
       <AppButton
         title="تمام آئٹمز دیکھیں"
-        onPress={() =>
-          navigation.navigate("ItemListing")
-        }
+        onPress={() => navigation.navigate("ItemListing")}
       />
-
 
     </ScreenContainer>
   );
 }
-
 
 const styles = StyleSheet.create({
 
@@ -114,17 +100,14 @@ const styles = StyleSheet.create({
     marginBottom: 25,
   },
 
-
   title: {
     fontSize: 38,
   },
-
 
   subtitle: {
     fontSize: 26,
     color: theme.colors.textLight,
   },
-
 
   card: {
     backgroundColor: theme.colors.surface,
@@ -133,13 +116,17 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
 
-
   item: {
     borderBottomWidth: 1,
     borderColor: theme.colors.border,
     paddingVertical: 10,
   },
 
+  more: {
+    marginTop: 12,
+    textAlign: "center",
+    color: theme.colors.textLight,
+  },
 
   empty: {
     textAlign: "center",
