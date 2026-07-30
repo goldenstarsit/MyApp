@@ -7,10 +7,13 @@ import {
   View,
   Pressable,
   StyleSheet,
+  Alert,
 } from "react-native";
 
 import ScreenContainer from "../components/ScreenContainer";
 import AppText from "../components/AppText";
+import AppButton from "../components/AppButton";
+
 import {
   getVisibleItems,
   hideItem,
@@ -43,14 +46,34 @@ export default function ItemListingScreen({
   }, [navigation]);
 
 
+  function removeItem(id: number) {
+
+    Alert.alert(
+      "تصدیق",
+      "کیا آپ یہ آئٹم حذف کرنا چاہتے ہیں؟",
+      [
+        {
+          text: "نہیں",
+        },
+        {
+          text: "ہاں",
+          onPress: () => {
+            deleteItem(id);
+            loadItems();
+          },
+        },
+      ]
+    );
+
+  }
+
+
   return (
     <ScreenContainer>
 
-      <View style={styles.header}>
-        <AppText style={styles.title}>
-          آئٹمز کی فہرست
-        </AppText>
-      </View>
+      <AppText style={styles.title}>
+        آئٹمز کی فہرست
+      </AppText>
 
 
       {items.length === 0 ? (
@@ -65,17 +88,22 @@ export default function ItemListingScreen({
 
           <View
             key={item.id}
-            style={styles.row}
+            style={styles.card}
           >
 
+            <AppText style={styles.name}>
+              {item.name}
+            </AppText>
+
             <AppText>
-              {item.name} - {item.measurement}
+              پیمائش: {item.measurement}
             </AppText>
 
 
             <View style={styles.actions}>
 
               <Pressable
+                style={styles.hide}
                 onPress={() => {
 
                   const month =
@@ -92,26 +120,26 @@ export default function ItemListingScreen({
 
                 }}
               >
-                <AppText style={styles.icon}>
-                  👁
+
+                <AppText style={styles.actionText}>
+                  چھپائیں
                 </AppText>
+
               </Pressable>
 
 
               <Pressable
-                onPress={() => {
-
-                  deleteItem(item.id);
-
-                  loadItems();
-
-                }}
+                style={styles.delete}
+                onPress={() =>
+                  removeItem(item.id)
+                }
               >
-                <AppText style={styles.icon}>
-                  🗑
-                </AppText>
-              </Pressable>
 
+                <AppText style={styles.actionText}>
+                  حذف کریں
+                </AppText>
+
+              </Pressable>
 
             </View>
 
@@ -122,19 +150,12 @@ export default function ItemListingScreen({
       )}
 
 
-      <Pressable
-        style={styles.button}
+      <AppButton
+        title="ڈیش بورڈ"
         onPress={() =>
           navigation.navigate("Dashboard")
         }
-      >
-
-        <AppText style={styles.buttonText}>
-          ڈیش بورڈ
-        </AppText>
-
-      </Pressable>
-
+      />
 
     </ScreenContainer>
   );
@@ -143,58 +164,60 @@ export default function ItemListingScreen({
 
 const styles = StyleSheet.create({
 
-  header: {
-    alignItems: "center",
+  title: {
+    textAlign: "center",
+    fontSize: 36,
     marginBottom: 20,
   },
 
 
-  title: {
-    fontSize: 34,
+  card: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.large,
+    padding: 15,
+    marginBottom: 15,
+  },
+
+
+  name: {
+    fontSize: 28,
+  },
+
+
+  actions: {
+    flexDirection: "row-reverse",
+    gap: 10,
+    marginTop: 15,
+  },
+
+
+  hide: {
+    flex: 1,
+    backgroundColor: theme.colors.secondary,
+    padding: 10,
+    borderRadius: theme.radius.small,
+    alignItems: "center",
+  },
+
+
+  delete: {
+    flex: 1,
+    backgroundColor: theme.colors.danger,
+    padding: 10,
+    borderRadius: theme.radius.small,
+    alignItems: "center",
+  },
+
+
+  actionText: {
+    color: "#FFFFFF",
+    fontSize: 22,
   },
 
 
   empty: {
     textAlign: "center",
     marginTop: 50,
-  },
-
-
-  row: {
-    flexDirection: "row-reverse",
-    justifyContent: "space-between",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
-  },
-
-
-  actions: {
-    flexDirection: "row-reverse",
-    gap: 15,
-  },
-
-
-  icon: {
-    fontSize: 28,
-  },
-
-
-  button: {
-    backgroundColor: theme.colors.primary,
-    padding: 15,
-    borderRadius: 12,
-    alignItems: "center",
-    marginTop: 20,
-  },
-
-
-  buttonText: {
-    color: "#ffffff",
-    fontSize: 24,
   },
 
 });

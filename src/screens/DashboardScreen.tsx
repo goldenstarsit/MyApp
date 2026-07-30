@@ -5,14 +5,16 @@ import {
 
 import {
   View,
-  Pressable,
   StyleSheet,
 } from "react-native";
 
 import ScreenContainer from "../components/ScreenContainer";
 import AppText from "../components/AppText";
+import AppButton from "../components/AppButton";
+
 import { getVisibleItems } from "../database/items";
 import type { Item } from "../types/item";
+
 import { theme } from "../theme/theme";
 
 export default function DashboardScreen({
@@ -26,6 +28,7 @@ export default function DashboardScreen({
   }
 
   useEffect(() => {
+
     const unsubscribe =
       navigation.addListener(
         "focus",
@@ -33,7 +36,9 @@ export default function DashboardScreen({
       );
 
     return unsubscribe;
+
   }, [navigation]);
+
 
   return (
     <ScreenContainer>
@@ -42,9 +47,14 @@ export default function DashboardScreen({
         <AppText style={styles.title}>
           راشن مینیجر
         </AppText>
+
+        <AppText style={styles.subtitle}>
+          کل آئٹمز: {items.length}
+        </AppText>
       </View>
 
-      <View style={styles.list}>
+
+      <View style={styles.card}>
 
         {items.length === 0 ? (
 
@@ -54,15 +64,19 @@ export default function DashboardScreen({
 
         ) : (
 
-          items.map((item) => (
+          items.slice(0, 5).map((item) => (
 
             <View
               key={item.id}
-              style={styles.row}
+              style={styles.item}
             >
+
               <AppText>
-                {item.name} - {item.measurement}
+                {item.name}
+                {" - "}
+                {item.measurement}
               </AppText>
+
             </View>
 
           ))
@@ -71,71 +85,64 @@ export default function DashboardScreen({
 
       </View>
 
-      <Pressable
-        style={styles.button}
+
+      <AppButton
+        title="نیا آئٹم شامل کریں"
         onPress={() =>
           navigation.navigate("AddItem")
         }
-      >
-        <AppText style={styles.buttonText}>
-          نیا آئٹم شامل کریں
-        </AppText>
-      </Pressable>
+      />
 
-      <Pressable
-        style={styles.button}
+
+      <AppButton
+        title="تمام آئٹمز دیکھیں"
         onPress={() =>
           navigation.navigate("ItemListing")
         }
-      >
-        <AppText style={styles.buttonText}>
-          تمام آئٹمز دیکھیں
-        </AppText>
-      </Pressable>
+      />
+
 
     </ScreenContainer>
   );
 }
 
+
 const styles = StyleSheet.create({
 
   header: {
     alignItems: "center",
+    marginBottom: 25,
+  },
+
+
+  title: {
+    fontSize: 38,
+  },
+
+
+  subtitle: {
+    fontSize: 26,
+    color: theme.colors.textLight,
+  },
+
+
+  card: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.large,
+    padding: 15,
     marginBottom: 20,
   },
 
-  title: {
-    fontSize: 36,
+
+  item: {
+    borderBottomWidth: 1,
+    borderColor: theme.colors.border,
+    paddingVertical: 10,
   },
 
-  list: {
-    flex: 1,
-  },
 
   empty: {
     textAlign: "center",
-    marginTop: 50,
-  },
-
-  row: {
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
-  },
-
-  button: {
-    backgroundColor: theme.colors.primary,
-    padding: 15,
-    borderRadius: 12,
-    alignItems: "center",
-    marginTop: 10,
-  },
-
-  buttonText: {
-    color: "#ffffff",
-    fontSize: 24,
   },
 
 });

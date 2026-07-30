@@ -1,11 +1,22 @@
 export const theme = {
   colors: {
-    background: "#ffffff",
+    background: "#F8F9FA",
+    surface: "#FFFFFF",
     primary: "#1B5E20",
-    text: "#222222",
-    border: "#dddddd",
+    secondary: "#2E7D32",
+    danger: "#C62828",
+    text: "#212121",
+    textLight: "#757575",
+    border: "#DDDDDD",
   },
+
   fonts: {
     regular: "JameelNooriNastaleeq",
+  },
+
+  radius: {
+    small: 8,
+    medium: 12,
+    large: 20,
   },
 };
