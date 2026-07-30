@@ -4,6 +4,7 @@ import { useFonts } from "expo-font";
 
 import { configureRTL } from "./src/utils/rtl";
 import { initializeDatabase } from "./src/database/database";
+import { resetHiddenItemsForNewMonth } from "./src/database/items";
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -13,6 +14,7 @@ export default function App() {
   useEffect(() => {
     configureRTL();
     initializeDatabase();
+    resetHiddenItemsForNewMonth();
   }, []);
 
   if (!fontsLoaded) {
