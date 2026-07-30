@@ -16,10 +16,11 @@ import AppButton from "../components/AppButton";
 
 import { addItem } from "../database/items";
 import { theme } from "../theme/theme";
+import type { AddItemNavigationProp } from "../navigation/types";
 
 export default function AddItemScreen({
   navigation,
-}: any) {
+}: { navigation: AddItemNavigationProp }) {
 
   const [name, setName] = useState("");
   const [measurement, setMeasurement] = useState("");

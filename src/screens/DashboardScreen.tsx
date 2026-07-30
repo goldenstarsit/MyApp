@@ -8,10 +8,11 @@ import AppButton from "../components/AppButton";
 import { getVisibleItems } from "../database/items";
 import type { Item } from "../types/item";
 import { theme } from "../theme/theme";
+import type { DashboardNavigationProp } from "../navigation/types";
 
 export default function DashboardScreen({
   navigation,
-}: any) {
+}: { navigation: DashboardNavigationProp }) {
 
   const [items, setItems] = useState<Item[]>([]);
 

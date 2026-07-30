@@ -26,10 +26,11 @@ import {
 
 import type { Item } from "../types/item";
 import { theme } from "../theme/theme";
+import type { ItemListingNavigationProp } from "../navigation/types";
 
 export default function ItemListingScreen({
   navigation,
-}: any) {
+}: { navigation: ItemListingNavigationProp }) {
 
   const [items, setItems] = useState<Item[]>([]);
 
